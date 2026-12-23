@@ -4,20 +4,25 @@
 	<CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
 	<CentralPackageVersionOverrideEnabled>false</CentralPackageVersionOverrideEnabled>
   </PropertyGroup>
+	<!-- Пакеты, которые всегда должны быть одной версии. Dependabot обновляет значение свойства,
+	     поэтому состав каждого свойства должен совпадать с составом группы в .github/dependabot.yml. -->
+	<PropertyGroup>
+		<EfCorePackagesVersion>10.0.12</EfCorePackagesVersion>
+		<OpenIddictPackagesVersion>7.7.1</OpenIddictPackagesVersion>
+		<JoinRpgCommonPackagesVersion>2026.8.421</JoinRpgCommonPackagesVersion>
+	</PropertyGroup>
 	<ItemGroup>
-		<PackageVersion Include="JoinRpg.Common.WebInfrastructure" Version="2026.8.421" />
-		<PackageVersion Include="JoinRpg.Common.WebComponents" Version="2026.8.421" />
-		<PackageVersion Include="JoinRpg.Common.PrimitiveTypes" Version="2026.8.421" />
-		<PackageVersion Include="JoinRpg.Common.EntityFrameworkCore" Version="2026.8.256" />
-		<PackageVersion Include="OpenIddict.Client.AspNetCore" Version="7.7.1" />
-		<PackageVersion Include="OpenIddict.Client.SystemNetHttp" Version="7.7.1" />
-		<PackageVersion Include="OpenIddict.EntityFrameworkCore" Version="7.7.1" />
-		<PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="7.0.20" />
-		<PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.12" />
+		<PackageVersion Include="JoinRpg.Common.WebInfrastructure" Version="$(JoinRpgCommonPackagesVersion)" />
+		<PackageVersion Include="JoinRpg.Common.WebComponents" Version="$(JoinRpgCommonPackagesVersion)" />
+		<PackageVersion Include="JoinRpg.Common.PrimitiveTypes" Version="$(JoinRpgCommonPackagesVersion)" />
+		<PackageVersion Include="JoinRpg.Common.EntityFrameworkCore" Version="$(JoinRpgCommonPackagesVersion)" />
+		<PackageVersion Include="OpenIddict.Client.AspNetCore" Version="$(OpenIddictPackagesVersion)" />
+		<PackageVersion Include="OpenIddict.Client.SystemNetHttp" Version="$(OpenIddictPackagesVersion)" />
+		<PackageVersion Include="OpenIddict.EntityFrameworkCore" Version="$(OpenIddictPackagesVersion)" />
+		<PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="$(EfCorePackagesVersion)" />
 		<PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
 		<PackageVersion Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.2" />
 		<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
-		<PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12" />
-		<PackageVersion Include="morelinq" Version="4.4.0" />
+		<PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(EfCorePackagesVersion)" />
 	</ItemGroup>
 </Project>
