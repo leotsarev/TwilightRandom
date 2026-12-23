@@ -5,6 +5,9 @@ updates:
     schedule:
       interval: "daily"
     groups:
+      # Пакеты групп efcore, openiddict и joinrpg берут версию из общего свойства в Directory.Packages.props.
+      # Состав группы и свойства должен совпадать: обновление одного пакета двигает все пакеты свойства.
+      # Исключение — dotnet-ef: его версия лежит в .config/dotnet-tools.json.
       net:
         patterns:
           - "Microsoft.Extensions.*"
