@@ -21,7 +21,7 @@
 		<PackageVersion Include="OpenIddict.EntityFrameworkCore" Version="$(OpenIddictPackagesVersion)" />
 		<PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="$(EfCorePackagesVersion)" />
 		<PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
-		<PackageVersion Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.2" />
+		<PackageVersion Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.3" />
 		<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
 		<PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(EfCorePackagesVersion)" />
 	</ItemGroup>
