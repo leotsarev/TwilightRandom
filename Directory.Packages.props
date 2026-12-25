@@ -9,7 +9,7 @@
 	<PropertyGroup>
 		<EfCorePackagesVersion>10.0.12</EfCorePackagesVersion>
 		<OpenIddictPackagesVersion>7.10.1</OpenIddictPackagesVersion>
-		<JoinRpgCommonPackagesVersion>2026.8.421</JoinRpgCommonPackagesVersion>
+		<JoinRpgCommonPackagesVersion>2026.9.680</JoinRpgCommonPackagesVersion>
 	</PropertyGroup>
 	<ItemGroup>
 		<PackageVersion Include="JoinRpg.Common.WebInfrastructure" Version="$(JoinRpgCommonPackagesVersion)" />
