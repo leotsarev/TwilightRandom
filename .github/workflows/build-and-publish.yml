@@ -16,6 +16,9 @@ env:
   APP_PROJECT: ./Twilight.Web/Twilight.Web.csproj
   MIGRATOR_PROJECT: ./Twilight.Migrator/Twilight.Migrator.csproj
 
+  # Образы для зеркала в Yandex: джоб yandex-mirror берёт их отсюда, а не собирает заново.
+  IMAGES_ARTIFACT: images
+
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
@@ -24,9 +27,11 @@ jobs:
     name: Build and publish
     runs-on: ubuntu-24.04
     # GITHUB_TOKEN нужен только actions/checkout. Кеш и артефакты работают через
-    # ACTIONS_RUNTIME_TOKEN, а образы пушатся в Selectel и Yandex по секретам, не в ghcr.
+    # ACTIONS_RUNTIME_TOKEN, а образы пушатся в Selectel по секретам, не в ghcr.
     permissions:
       contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
 
     steps:
     - name: Checkout Repo
@@ -34,14 +39,12 @@ jobs:
       with:
         fetch-depth: 0  # Fetch the whole repo history
 
-    # TODO: Make GitHub Action from this script
-    - name: Git Version  # Fills env.CALCULATED_VERSION and env.CALCULATED_VERSION_IS_RELEASE
+    - name: Calculate version  # Fills env.CALCULATED_VERSION and env.CALCULATED_VERSION_IS_RELEASE
       id: version
-      run:  iex ((New-Object System.Net.WebClient).DownloadString('https://raw.githubusercontent.com/AntonSmolkov/HandyPoshScripts/v1.0.2/DevOps/SemVerCalc_GitHubFlow_Actions.ps1'))
-      shell: pwsh
-      env:
-        REF_NAME: ${{ github.ref_name }}
-        REF_TYPE: ${{ github.ref_type }}
+      uses: joinrpg/deploy-actions/calculate-version@v1.2.1
+      with:
+        ref-name: ${{ github.ref_name }}
+        ref-type: ${{ github.ref_type }}
 
     - name: Setup .NET
       uses: actions/setup-dotnet@v6.1.0
@@ -120,25 +123,42 @@ jobs:
           done
         done
 
-    # TODO: на время переезда в Yandex Cloud пишем в оба облака (joinrpg/joinrpg-net#6939).
-    # Вход и пуш в Yandex — последними: их сбой не должен мешать публикации в Selectel, откуда идёт деплой.
-    - name: Log in to Yandex Container Registry
-      if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
-      id: login-yandex-cr
-      uses: yc-actions/yc-cr-login@v3
-      with:
-        yc-sa-json-credentials: ${{ secrets.YANDEX_CR_SA_KEY_JSON }}
-
-    - name: Push images to Yandex
-      if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
+    - name: Save images for Yandex
+      if: github.ref == 'refs/heads/master' || github.ref_type == 'tag'
       env:
-        TARGET_PREFIX: cr.yandex/crpais914lemf2m60cja
-        IMAGE_NAMES: twilight-web twilight-migrator
-      run: |
-        set -euo pipefail
-        for name in ${IMAGE_NAMES}; do
-          for tag in latest ${{ env.CALCULATED_VERSION }}; do
-            docker tag joinrpg/${name}:${tag} ${TARGET_PREFIX}/${name}:${tag}
-            docker push --quiet ${TARGET_PREFIX}/${name}:${tag}
-          done
-        done
+        VERSION: ${{ env.CALCULATED_VERSION }}
+      run: docker save --output "${RUNNER_TEMP}/images.tar" "joinrpg/twilight-web:${VERSION}" "joinrpg/twilight-migrator:${VERSION}"
+
+    - name: Upload images for Yandex
+      if: github.ref == 'refs/heads/master' || github.ref_type == 'tag'
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ env.IMAGES_ARTIFACT }}
+        path: ${{ runner.temp }}/images.tar
+        retention-days: 7  # запас, чтобы перезапустить только yandex-mirror
+        overwrite: true  # иначе повторный запуск джоба упадёт: артефакт с таким именем уже есть
+
+  # TODO: на время переезда в Yandex Cloud пишем в оба облака (joinrpg/joinrpg-net#6939).
+  # Отдельный джоб, потому что environment действует на джоб целиком, а yc-registry доступен только
+  # из master и тегов v*: в джобе build он сломал бы сборку на PR.
+  yandex-mirror:
+    name: Mirror images to Yandex
+    needs: build
+    if: github.ref == 'refs/heads/master' || github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    # К этому environment привязан сервисный аккаунт в Yandex Cloud: имя входит в subject токена, не менять.
+    environment: yc-registry
+    permissions:
+      id-token: write  # вход в Yandex Cloud через GitHub OIDC, без ключа
+
+    steps:
+    - name: Mirror images to Yandex
+      uses: joinrpg/deploy-actions/yandex-mirror@v1.2.1
+      with:
+        artifact: ${{ env.IMAGES_ARTIFACT }}
+        yc-sa-id: ajeug1e4rp5iq234amqj  # leotsarev-ci-uploader
+        registry: cr.yandex/crpais914lemf2m60cja
+        version: ${{ needs.build.outputs.version }}
+        images: |
+          joinrpg/twilight-web=twilight-web
+          joinrpg/twilight-migrator=twilight-migrator
