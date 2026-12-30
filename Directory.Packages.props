@@ -20,7 +20,7 @@
 		<PackageVersion Include="OpenIddict.Client.SystemNetHttp" Version="$(OpenIddictPackagesVersion)" />
 		<PackageVersion Include="OpenIddict.EntityFrameworkCore" Version="$(OpenIddictPackagesVersion)" />
 		<PackageVersion Include="Microsoft.EntityFrameworkCore.Tools" Version="$(EfCorePackagesVersion)" />
-		<PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
+		<PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
 		<PackageVersion Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="10.0.3" />
 		<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
 		<PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(EfCorePackagesVersion)" />
