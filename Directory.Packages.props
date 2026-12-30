@@ -7,7 +7,7 @@
 	<!-- Пакеты, которые всегда должны быть одной версии. Dependabot обновляет значение свойства,
 	     поэтому состав каждого свойства должен совпадать с составом группы в .github/dependabot.yml. -->
 	<PropertyGroup>
-		<EfCorePackagesVersion>10.0.12</EfCorePackagesVersion>
+		<EfCorePackagesVersion>11.0.1</EfCorePackagesVersion>
 		<OpenIddictPackagesVersion>7.10.1</OpenIddictPackagesVersion>
 		<JoinRpgCommonPackagesVersion>2026.8.421</JoinRpgCommonPackagesVersion>
 	</PropertyGroup>
