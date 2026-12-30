@@ -95,14 +95,6 @@ jobs:
         username: ${{ vars.SELECTEL_CR_USERNAME }}
         password: ${{ secrets.SELECTEL_CR_PASSWORD }}
 
-    # TODO: убрать, когда деплой переедет на Selectel
-    - name: Log in to Yandex Container Registry
-      if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
-      id: login-yandex-cr
-      uses: yc-actions/yc-cr-login@v3
-      with:
-        yc-sa-json-credentials: ${{ secrets.YANDEX_CR_SA_KEY_JSON }}
-
     # SDK собирает образы в локальный docker, а пушит docker push: при прямом пуше из SDK
     # Selectel возвращает в Location внутренний адрес (*.craas-service.svc) и загрузка слоёв падает.
     - name: Build portal image
@@ -128,7 +120,15 @@ jobs:
           done
         done
 
-    # TODO: убрать, когда деплой переедет на Selectel
+    # TODO: на время переезда в Yandex Cloud пишем в оба облака (joinrpg/joinrpg-net#6939).
+    # Вход и пуш в Yandex — последними: их сбой не должен мешать публикации в Selectel, откуда идёт деплой.
+    - name: Log in to Yandex Container Registry
+      if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
+      id: login-yandex-cr
+      uses: yc-actions/yc-cr-login@v3
+      with:
+        yc-sa-json-credentials: ${{ secrets.YANDEX_CR_SA_KEY_JSON }}
+
     - name: Push images to Yandex
       if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
       env:
